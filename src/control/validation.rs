@@ -148,10 +148,17 @@ impl ControlValidation {
             (1..=ActionBlock::MAX_STEPS).contains(&block.steps().len()),
             "Expected 1 to 3 steps",
         )?;
-        block
-            .steps()
-            .iter()
-            .try_for_each(|step| Self::action(&step.clone().into()))
+        let mut wait = std::time::Duration::ZERO;
+        block.steps().iter().try_for_each(|step| {
+            if let super::ActionBlockStep::Wait { ms } = step {
+                wait = wait.saturating_add(std::time::Duration::from_millis(*ms));
+            }
+            Self::action(&step.clone().into())
+        })?;
+        require(
+            wait <= ActionBlock::MAX_WAIT,
+            "Action block total wait must be at most 30000 ms",
+        )
     }
 }
 
@@ -210,4 +217,36 @@ fn arrow(from: NormPoint, to: NormPoint) -> Result<(), ControlError> {
 fn label(at: NormPoint, text: &str) -> Result<(), ControlError> {
     point("label.at", at)?;
     nonblank(text)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::control::ActionBlockStep;
+
+    #[test]
+    fn action_block_bounds_aggregate_wait_time() {
+        let accepted = ActionBlock::new(vec![
+            ActionBlockStep::Wait { ms: 15_000 },
+            ActionBlockStep::Wait { ms: 15_000 },
+        ]);
+        assert!(accepted.is_ok());
+
+        let rejected = ActionBlock::new(vec![
+            ActionBlockStep::Wait { ms: 15_001 },
+            ActionBlockStep::Wait { ms: 15_000 },
+        ]);
+        assert!(
+            matches!(rejected, Err(ControlError::InvalidRequest(reason)) if reason.contains("total wait"))
+        );
+    }
+
+    #[test]
+    fn action_block_saturates_wait_sum_before_comparing() {
+        let result = ActionBlock::new(vec![
+            ActionBlockStep::Wait { ms: u64::MAX },
+            ActionBlockStep::Wait { ms: 1 },
+        ]);
+        assert!(result.is_err());
+    }
 }

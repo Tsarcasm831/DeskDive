@@ -44,6 +44,8 @@ locale = "en"
 hud_scale = 1.0
 ```
 
+Action blocks accept 1 to 3 sequential steps. Their combined explicit `wait` time is limited to 30 seconds so a bounded batch cannot reserve session control for a long idle period.
+
 ## Explicit model IDs (no hidden stale defaults)
 
 Starting in `v0.4.0`, generic and local provider kinds do **not** silently inject hardcoded legacy model IDs. Set `model = "<your-model-id>"` explicitly (either on `[providers.<name>]` or per role inside `[routing]`) for:

@@ -13,6 +13,8 @@ pub struct ActionBlock(Vec<ActionBlockStep>);
 
 impl ActionBlock {
     pub const MAX_STEPS: usize = 3;
+    /// Bound the total intentional idle time in one deterministic batch.
+    pub const MAX_WAIT: Duration = Duration::from_secs(30);
 
     pub fn new(steps: Vec<ActionBlockStep>) -> Result<Self, ControlError> {
         let block = Self(steps);
