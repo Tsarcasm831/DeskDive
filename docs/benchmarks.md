@@ -2,6 +2,8 @@
 
 All measurements below come from real builds and isolated verification runs completed for `v0.4.0` and `v0.4.1` in December 2026 (`v0.4.2` release sizes and refreshed platform checks are tracked separately per release). Known limitations and unverified paths are listed directly alongside passing numbers.
 
+For repeatable local agent-task timing, see [`benchmarks/`](../benchmarks/README.md): a stdlib-only loopback harness that measures one UI click task against a token-scoped fixture.
+
 ## Release binary sizes (`v0.4.1`, fat-LTO stripped)
 
 | Platform | Target / Features | Size |

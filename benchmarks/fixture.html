@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeskDive local benchmark fixture</title>
+<style>
+  body { font: 18px system-ui, sans-serif; margin: 3rem auto; max-width: 42rem; color: #17202a }
+  main { border: 1px solid #9aa4ae; border-radius: 12px; padding: 1.5rem }
+  button { font: inherit; padding: .6rem 1rem }
+  #status { font-weight: 700; min-height: 1.5em }
+</style>
+<main>
+  <h1>Local task: set the project state to Ready</h1>
+  <p>Click the button once. Success requires the status below to read exactly “Ready”.</p>
+  <button id="set-ready" type="button">Set status to Ready</button>
+  <p id="status" role="status" aria-live="polite">Not ready</p>
+</main>
+<script>
+  const completion = location.origin + '/complete/' + location.pathname.split('/').pop();
+  let reported = false;
+  document.querySelector('#set-ready').addEventListener('click', async () => {
+    if (reported) return;
+    document.querySelector('#status').textContent = 'Ready';
+    if (completion) {
+      try {
+        const response = await fetch(completion, { method: 'POST', body: JSON.stringify({ status: 'Ready' }) });
+        reported = response.ok;
+      } catch (_) {
+        document.querySelector('#status').textContent = 'Ready (completion report failed)';
+      }
+    }
+  });
+</script>
+</html>
