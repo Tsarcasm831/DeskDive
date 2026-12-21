@@ -66,7 +66,7 @@ async fn dry_run_previews_without_actuation() {
         button: MouseButton::Left,
         count: 1,
     };
-    let steps = vec![click(0.), ActionBlockStep::Wait { ms: 60000 }, click(1.)];
+    let steps = vec![click(0.), ActionBlockStep::Wait { ms: 20000 }, click(1.)];
     assert_eq!(
         submit(&h, steps).await,
         ResultMsg::Block(BlockOutcome::Planned { planned_steps: 3 })
