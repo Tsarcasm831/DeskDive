@@ -41,6 +41,11 @@ fn show(state: SessionState, cause: Option<deskdive::control::PauseCause>, local
     eprintln!("{}", I18nCatalog::new(locale).text(key));
 }
 
+/// `reconnect_monitor` returns once the request is accepted; the monitor may
+/// still be down until physical input is restored. This message must report a
+/// request that needs verification, never a completed reconnect.
+const RECONNECT_REQUESTED: &str = "Monitor reconnect requested. Check for errors; once available, press or move on desktop, then run /resume.";
+
 pub async fn run(
     control: &ControlHandle,
     prompt: Option<String>,
@@ -139,7 +144,7 @@ pub async fn run(
                 match result {
                     Ok(()) => {
                         if reconnect {
-                            eprintln!("Physical input monitor reconnected. Press or move on desktop, then run /resume.");
+                            eprintln!("{RECONNECT_REQUESTED}");
                         } else {
                             if !resume {
                                 pending = matches!(control.status().await?.state, SessionState::Running | SessionState::Reviewing);
@@ -224,5 +229,20 @@ pub async fn attached(host: &IpcHost, prompt: Option<String>) -> Result<(), Erro
             }
         }
         show_attached(host).await?;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Regression: /reconnect only requests monitor recovery. Claiming the
+    // monitor "reconnected" told operators input monitoring was already
+    // restored while it could still be down.
+    #[test]
+    fn reconnect_message_reports_request_not_success() {
+        assert!(RECONNECT_REQUESTED.contains("requested"));
+        assert!(!RECONNECT_REQUESTED.contains("reconnected"));
+        assert!(RECONNECT_REQUESTED.contains("/resume"));
     }
 }
